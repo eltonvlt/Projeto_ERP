@@ -1,0 +1,293 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Análise Psicológica - {{ usuario.nome }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-brain"></i> Editar Análise Psicológica
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('profissional_analise_psicologica', usuario_id=usuario.id) }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<!-- Informações do Paciente -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user"></i> Paciente: {{ usuario.nome }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Email:</strong> {{ usuario.email }}</p>
+                        <p><strong>Telefone:</strong> {{ usuario.telefone or 'Não informado' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Status:</strong> 
+                            <span class="badge {% if usuario.ativo %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if usuario.ativo %}Ativo{% else %}Inativo{% endif %}
+                            </span>
+                        </p>
+                        <p><strong>Análise criada em:</strong> {{ analise.data_criacao.strftime('%d/%m/%Y às %H:%M') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulário de Edição da Análise Psicológica -->
+<form method="POST" id="editarAnaliseForm">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-id-card"></i> 1. Identificação do Paciente
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nome_completo" class="form-label">Nome Completo *</label>
+                            <input type="text" class="form-control" id="nome_completo" name="nome_completo" 
+                                   value="{{ analise.nome_completo or '' }}" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="data_nascimento" class="form-label">Data de Nascimento</label>
+                            <input type="date" class="form-control" id="data_nascimento" name="data_nascimento" 
+                                   value="{{ analise.data_nascimento.strftime('%Y-%m-%d') if analise.data_nascimento else '' }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="sexo_genero" class="form-label">Sexo/Gênero</label>
+                            <select class="form-select" id="sexo_genero" name="sexo_genero">
+                                <option value="">Selecione...</option>
+                                <option value="Masculino" {% if analise.sexo_genero == 'Masculino' %}selected{% endif %}>Masculino</option>
+                                <option value="Feminino" {% if analise.sexo_genero == 'Feminino' %}selected{% endif %}>Feminino</option>
+                                <option value="Não-binário" {% if analise.sexo_genero == 'Não-binário' %}selected{% endif %}>Não-binário</option>
+                                <option value="Outro" {% if analise.sexo_genero == 'Outro' %}selected{% endif %}>Outro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="estado_civil" class="form-label">Estado Civil</label>
+                            <select class="form-select" id="estado_civil" name="estado_civil">
+                                <option value="">Selecione...</option>
+                                <option value="Solteiro(a)" {% if analise.estado_civil == 'Solteiro(a)' %}selected{% endif %}>Solteiro(a)</option>
+                                <option value="Casado(a)" {% if analise.estado_civil == 'Casado(a)' %}selected{% endif %}>Casado(a)</option>
+                                <option value="Divorciado(a)" {% if analise.estado_civil == 'Divorciado(a)' %}selected{% endif %}>Divorciado(a)</option>
+                                <option value="Viúvo(a)" {% if analise.estado_civil == 'Viúvo(a)' %}selected{% endif %}>Viúvo(a)</option>
+                                <option value="União Estável" {% if analise.estado_civil == 'União Estável' %}selected{% endif %}>União Estável</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="profissao_ocupacao" class="form-label">Profissão/Ocupação</label>
+                            <input type="text" class="form-control" id="profissao_ocupacao" name="profissao_ocupacao" 
+                                   value="{{ analise.profissao_ocupacao or '' }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="escolaridade" class="form-label">Escolaridade</label>
+                            <select class="form-select" id="escolaridade" name="escolaridade">
+                                <option value="">Selecione...</option>
+                                <option value="Ensino Fundamental Incompleto" {% if analise.escolaridade == 'Ensino Fundamental Incompleto' %}selected{% endif %}>Ensino Fundamental Incompleto</option>
+                                <option value="Ensino Fundamental Completo" {% if analise.escolaridade == 'Ensino Fundamental Completo' %}selected{% endif %}>Ensino Fundamental Completo</option>
+                                <option value="Ensino Médio Incompleto" {% if analise.escolaridade == 'Ensino Médio Incompleto' %}selected{% endif %}>Ensino Médio Incompleto</option>
+                                <option value="Ensino Médio Completo" {% if analise.escolaridade == 'Ensino Médio Completo' %}selected{% endif %}>Ensino Médio Completo</option>
+                                <option value="Ensino Superior Incompleto" {% if analise.escolaridade == 'Ensino Superior Incompleto' %}selected{% endif %}>Ensino Superior Incompleto</option>
+                                <option value="Ensino Superior Completo" {% if analise.escolaridade == 'Ensino Superior Completo' %}selected{% endif %}>Ensino Superior Completo</option>
+                                <option value="Pós-graduação" {% if analise.escolaridade == 'Pós-graduação' %}selected{% endif %}>Pós-graduação</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="status" class="form-label">Status da Análise</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="Em Andamento" {% if analise.status == 'Em Andamento' %}selected{% endif %}>Em Andamento</option>
+                                <option value="Concluída" {% if analise.status == 'Concluída' %}selected{% endif %}>Concluída</option>
+                                <option value="Arquivada" {% if analise.status == 'Arquivada' %}selected{% endif %}>Arquivada</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="contato_endereco" class="form-label">Contato e Endereço</label>
+                            <textarea class="form-control" id="contato_endereco" name="contato_endereco" rows="3" 
+                                      placeholder="Endereço completo, telefones de contato, etc.">{{ analise.contato_endereco or '' }}</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="responsaveis" class="form-label">Responsáveis (se menor ou incapaz)</label>
+                            <textarea class="form-control" id="responsaveis" name="responsaveis" rows="3" 
+                                      placeholder="Nome dos responsáveis, parentesco, contatos...">{{ analise.responsaveis or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-comment-medical"></i> 2. Motivo da Consulta / Queixa Principal
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="motivo_consulta" class="form-label">O que levou o paciente a procurar atendimento?</label>
+                        <textarea class="form-control" id="motivo_consulta" name="motivo_consulta" rows="3" 
+                                  placeholder="Descreva o motivo principal da consulta...">{{ analise.motivo_consulta or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="queixas_psicologicas" class="form-label">Queixas Psicológicas, Emocionais ou Comportamentais</label>
+                        <textarea class="form-control" id="queixas_psicologicas" name="queixas_psicologicas" rows="3" 
+                                  placeholder="Descreva as queixas apresentadas pelo paciente...">{{ analise.queixas_psicologicas or '' }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label for="duracao_sintomas" class="form-label">Duração dos Sintomas</label>
+                            <input type="text" class="form-control" id="duracao_sintomas" name="duracao_sintomas" 
+                                   placeholder="Ex: 3 meses, 1 ano..." value="{{ analise.duracao_sintomas or '' }}">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="intensidade_sintomas" class="form-label">Intensidade dos Sintomas</label>
+                            <select class="form-select" id="intensidade_sintomas" name="intensidade_sintomas">
+                                <option value="">Selecione...</option>
+                                <option value="Leve" {% if analise.intensidade_sintomas == 'Leve' %}selected{% endif %}>Leve</option>
+                                <option value="Moderada" {% if analise.intensidade_sintomas == 'Moderada' %}selected{% endif %}>Moderada</option>
+                                <option value="Intensa" {% if analise.intensidade_sintomas == 'Intensa' %}selected{% endif %}>Intensa</option>
+                                <option value="Severa" {% if analise.intensidade_sintomas == 'Severa' %}selected{% endif %}>Severa</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label for="quem_percebeu" class="form-label">Quem Percebeu a Necessidade de Ajuda?</label>
+                            <input type="text" class="form-control" id="quem_percebeu" name="quem_percebeu" 
+                                   placeholder="Ex: O próprio paciente, família, amigos..." value="{{ analise.quem_percebeu or '' }}">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-stethoscope"></i> 3. História Clínica e Psiquiátrica
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="historico_doencas" class="form-label">Histórico de Doenças Físicas e Tratamentos Médicos</label>
+                        <textarea class="form-control" id="historico_doencas" name="historico_doencas" rows="3" 
+                                  placeholder="Descreva doenças físicas, tratamentos em andamento ou anteriores...">{{ analise.historico_doencas or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="medicamentos_atuais" class="form-label">Uso de Medicamentos Atuais</label>
+                        <textarea class="form-control" id="medicamentos_atuais" name="medicamentos_atuais" rows="3" 
+                                  placeholder="Liste medicamentos em uso, dosagens, prescrições...">{{ analise.medicamentos_atuais or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="internacoes_cirurgias" class="form-label">Internações ou Cirurgias</label>
+                        <textarea class="form-control" id="internacoes_cirurgias" name="internacoes_cirurgias" rows="3" 
+                                  placeholder="Histórico de internações, cirurgias, procedimentos...">{{ analise.internacoes_cirurgias or '' }}</textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="historico_transtornos" class="form-label">Histórico de Transtornos Mentais (Próprios ou na Família)</label>
+                        <textarea class="form-control" id="historico_transtornos" name="historico_transtornos" rows="3" 
+                                  placeholder="Transtornos mentais pessoais ou familiares...">{{ analise.historico_transtornos or '' }}</textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="uso_substancias" class="form-label">Uso de Álcool, Cigarro ou Outras Drogas</label>
+                            <textarea class="form-control" id="uso_substancias" name="uso_substancias" rows="3" 
+                                      placeholder="Descreva uso de substâncias...">{{ analise.uso_substancias or '' }}</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="tentativas_suicidio" class="form-label">Tentativas de Suicídio ou Comportamentos Autolesivos</label>
+                            <textarea class="form-control" id="tentativas_suicidio" name="tentativas_suicidio" rows="3" 
+                                      placeholder="Histórico de tentativas de suicídio ou autolesão...">{{ analise.tentativas_suicidio or '' }}</textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botões de Ação -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('profissional_analise_psicologica', usuario_id=usuario.id) }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Alterações
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Validação do formulário
+document.getElementById('editarAnaliseForm').addEventListener('submit', function(e) {
+    const nomeCompleto = document.getElementById('nome_completo').value.trim();
+    
+    if (!nomeCompleto) {
+        e.preventDefault();
+        alert('Por favor, preencha o nome completo do paciente.');
+        document.getElementById('nome_completo').focus();
+        return;
+    }
+    
+    // Validação básica de data de nascimento
+    const dataNascimento = document.getElementById('data_nascimento').value;
+    if (dataNascimento) {
+        const dataNasc = new Date(dataNascimento);
+        const hoje = new Date();
+        const idade = hoje.getFullYear() - dataNasc.getFullYear();
+        
+        if (idade < 0 || idade > 120) {
+            e.preventDefault();
+            alert('Por favor, insira uma data de nascimento válida.');
+            document.getElementById('data_nascimento').focus();
+            return;
+        }
+    }
+});
+
+// Adicionar confirmação antes de sair da página se houver alterações não salvas
+window.addEventListener('beforeunload', function(e) {
+    const forms = document.querySelectorAll('form');
+    let hasChanges = false;
+    
+    forms.forEach(form => {
+        if (form.querySelector('input[type="text"]:focus, textarea:focus, select:focus')) {
+            hasChanges = true;
+        }
+    });
+    
+    if (hasChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+</script>
+{% endblock %}

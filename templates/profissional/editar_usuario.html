@@ -1,0 +1,245 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Usuário - Profissional{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-user-edit"></i> Editar Usuário
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('profissional_usuarios') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user"></i> Dados do Usuário
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="editarUsuarioForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nome" class="form-label">
+                                <i class="fas fa-user"></i> Nome Completo *
+                            </label>
+                            <input type="text" class="form-control" id="nome" name="nome" 
+                                   value="{{ usuario.nome }}" required>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">
+                                <i class="fas fa-envelope"></i> Email *
+                            </label>
+                            <input type="email" class="form-control" id="email" name="email" 
+                                   value="{{ usuario.email }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="telefone" class="form-label">
+                                <i class="fas fa-phone"></i> Telefone
+                            </label>
+                            <input type="tel" class="form-control" id="telefone" name="telefone" 
+                                   value="{{ usuario.telefone or '' }}" 
+                                   placeholder="(11) 99999-9999">
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label for="senha" class="form-label">
+                                <i class="fas fa-lock"></i> Nova Senha
+                            </label>
+                            <input type="password" class="form-control" id="senha" name="senha" 
+                                   placeholder="Deixe em branco para manter a senha atual">
+                            <small class="form-text text-muted">
+                                Deixe em branco se não quiser alterar a senha
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="endereco" class="form-label">
+                            <i class="fas fa-map-marker-alt"></i> Endereço
+                        </label>
+                        <textarea class="form-control" id="endereco" name="endereco" rows="3" 
+                                  placeholder="Digite o endereço completo">{{ usuario.endereco or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="ativo" name="ativo" 
+                                   {% if usuario.ativo %}checked{% endif %}>
+                            <label class="form-check-label" for="ativo">
+                                <i class="fas fa-check-circle"></i> Usuário Ativo
+                            </label>
+                            <small class="form-text text-muted d-block">
+                                Usuários inativos não podem fazer login no sistema
+                            </small>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('profissional_usuarios') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Informações
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="mb-3">
+                    <strong>ID do Usuário:</strong><br>
+                    <span class="badge bg-secondary">{{ usuario.id }}</span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Data de Cadastro:</strong><br>
+                    <i class="fas fa-calendar"></i> {{ usuario.data_cadastro.strftime('%d/%m/%Y às %H:%M') }}
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Status Atual:</strong><br>
+                    <span class="badge {% if usuario.ativo %}bg-success{% else %}bg-danger{% endif %}">
+                        {% if usuario.ativo %}
+                            <i class="fas fa-check"></i> Ativo
+                        {% else %}
+                            <i class="fas fa-times"></i> Inativo
+                        {% endif %}
+                    </span>
+                </div>
+                
+                <div class="mb-3">
+                    <strong>Total de Clientes:</strong><br>
+                    <span class="badge bg-info">{{ usuario.clientes|length }}</span>
+                </div>
+                
+                <hr>
+                
+                <div class="alert alert-warning">
+                    <h6><i class="fas fa-exclamation-triangle"></i> Aviso</h6>
+                    <small>
+                        Alterações no email podem afetar o acesso do usuário ao sistema. 
+                        Certifique-se de que o novo email seja válido.
+                    </small>
+                </div>
+            </div>
+        </div>
+        
+        <div class="card mt-3">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-tools"></i> Ações Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if usuario.ativo %}
+                    <form method="POST" action="{{ url_for('profissional_toggle_status_usuario', usuario_id=usuario.id) }}" class="d-inline">
+                        <button type="submit" class="btn btn-outline-warning btn-sm w-100" 
+                                onclick="return confirm('Deseja desativar este usuário?')">
+                            <i class="fas fa-pause"></i> Desativar Usuário
+                        </button>
+                    </form>
+                    {% else %}
+                    <form method="POST" action="{{ url_for('profissional_toggle_status_usuario', usuario_id=usuario.id) }}" class="d-inline">
+                        <button type="submit" class="btn btn-outline-success btn-sm w-100" 
+                                onclick="return confirm('Deseja ativar este usuário?')">
+                            <i class="fas fa-play"></i> Ativar Usuário
+                        </button>
+                    </form>
+                    {% endif %}
+                    
+                    {% if not usuario.clientes %}
+                    <button type="button" class="btn btn-outline-danger btn-sm w-100" 
+                            onclick="excluirUsuario({{ usuario.id }})">
+                        <i class="fas fa-trash"></i> Excluir Usuário
+                    </button>
+                    {% else %}
+                    <button type="button" class="btn btn-outline-secondary btn-sm w-100" disabled 
+                            title="Não é possível excluir usuário com clientes associados">
+                        <i class="fas fa-trash"></i> Excluir Usuário
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function excluirUsuario(id) {
+    if (confirm('Tem certeza que deseja excluir este usuário?\n\nEsta ação não pode ser desfeita e o usuário será removido permanentemente do sistema.')) {
+        // Criar formulário para exclusão
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/profissional/usuarios/${id}/excluir`;
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Validação do formulário
+document.getElementById('editarUsuarioForm').addEventListener('submit', function(e) {
+    const nome = document.getElementById('nome').value.trim();
+    const email = document.getElementById('email').value.trim();
+    
+    if (!nome) {
+        e.preventDefault();
+        alert('Por favor, preencha o nome do usuário.');
+        document.getElementById('nome').focus();
+        return;
+    }
+    
+    if (!email) {
+        e.preventDefault();
+        alert('Por favor, preencha o email do usuário.');
+        document.getElementById('email').focus();
+        return;
+    }
+    
+    // Validação básica de email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        e.preventDefault();
+        alert('Por favor, insira um email válido.');
+        document.getElementById('email').focus();
+        return;
+    }
+});
+
+// Máscara para telefone
+document.getElementById('telefone').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length >= 11) {
+        value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+    } else if (value.length >= 7) {
+        value = value.replace(/(\d{2})(\d{4})(\d{0,4})/, '($1) $2-$3');
+    } else if (value.length >= 3) {
+        value = value.replace(/(\d{2})(\d{0,5})/, '($1) $2');
+    }
+    e.target.value = value;
+});
+</script>
+{% endblock %}

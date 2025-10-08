@@ -1,0 +1,117 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Produto - Sistema ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-box"></i> Novo Produto
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('produtos') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Dados do Produto</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nome" class="form-label">Nome do Produto *</label>
+                            <input type="text" class="form-control" id="nome" name="nome" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="categoria" class="form-label">Categoria</label>
+                            <select class="form-select" id="categoria" name="categoria">
+                                <option value="">Selecione uma categoria</option>
+                                <option value="Eletrônicos">Eletrônicos</option>
+                                <option value="Roupas">Roupas</option>
+                                <option value="Casa e Jardim">Casa e Jardim</option>
+                                <option value="Esportes">Esportes</option>
+                                <option value="Livros">Livros</option>
+                                <option value="Alimentação">Alimentação</option>
+                                <option value="Outros">Outros</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="descricao" class="form-label">Descrição</label>
+                        <textarea class="form-control" id="descricao" name="descricao" rows="3" placeholder="Descreva o produto..."></textarea>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="preco" class="form-label">Preço *</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="number" class="form-control" id="preco" name="preco" step="0.01" min="0" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="estoque" class="form-label">Quantidade em Estoque *</label>
+                            <input type="number" class="form-control" id="estoque" name="estoque" min="0" required>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('produtos') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Produto
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Informações
+                </h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Campos obrigatórios:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Nome do produto</li>
+                    <li><i class="fas fa-check text-success"></i> Preço</li>
+                    <li><i class="fas fa-check text-success"></i> Quantidade em estoque</li>
+                </ul>
+                
+                <hr>
+                
+                <p><strong>Dicas:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-lightbulb text-warning"></i> Use nomes descritivos</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Defina categorias para organização</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Mantenha o estoque atualizado</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Preços devem incluir impostos</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Formatação do preço
+document.getElementById('preco').addEventListener('input', function(e) {
+    let value = parseFloat(e.target.value);
+    if (!isNaN(value)) {
+        e.target.value = value.toFixed(2);
+    }
+});
+</script>
+{% endblock %}

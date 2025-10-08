@@ -1,0 +1,28 @@
+name: erp-saas
+services:
+- name: web
+  source_dir: /
+  github:
+    repo: seu-usuario/seu-repo
+    branch: main
+  run_command: gunicorn --bind 0.0.0.0:$PORT --workers 2 --timeout 120 app:app
+  environment_slug: python
+  instance_count: 1
+  instance_size_slug: basic-xxs
+  routes:
+  - path: /
+  envs:
+  - key: FLASK_ENV
+    value: production
+  - key: SECRET_KEY
+    value: sua-chave-super-secreta-aqui
+  - key: JWT_SECRET_KEY
+    value: jwt-chave-secreta-aqui
+  - key: DATABASE_URL
+    value: ${db.DATABASE_URL}
+  - key: PORT
+    value: "8080"
+databases:
+- name: db
+  engine: PG
+  version: "15"

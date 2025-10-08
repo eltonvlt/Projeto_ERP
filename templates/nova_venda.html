@@ -1,0 +1,184 @@
+{% extends "base.html" %}
+
+{% block title %}Nova Venda - Sistema ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-shopping-cart"></i> Nova Venda
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('vendas') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">Dados da Venda</h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="vendaForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="cliente_id" class="form-label">Cliente *</label>
+                            <select class="form-select" id="cliente_id" name="cliente_id" required>
+                                <option value="">Selecione um cliente</option>
+                                {% for cliente in clientes %}
+                                <option value="{{ cliente.id }}">{{ cliente.nome }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="produto_id" class="form-label">Produto *</label>
+                            <select class="form-select" id="produto_id" name="produto_id" required onchange="atualizarPreco()">
+                                <option value="">Selecione um produto</option>
+                                {% for produto in produtos %}
+                                <option value="{{ produto.id }}" data-preco="{{ produto.preco }}" data-estoque="{{ produto.estoque }}">
+                                    {{ produto.nome }} - R$ {{ "%.2f"|format(produto.preco) }} ({{ produto.estoque }} em estoque)
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="quantidade" class="form-label">Quantidade *</label>
+                            <input type="number" class="form-control" id="quantidade" name="quantidade" min="1" required onchange="calcularTotal()">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="preco_unitario" class="form-label">Preço Unitário</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="text" class="form-control" id="preco_unitario" readonly>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="total" class="form-label">Total da Venda</label>
+                            <div class="input-group">
+                                <span class="input-group-text">R$</span>
+                                <input type="text" class="form-control" id="total" readonly>
+                            </div>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Estoque Disponível</label>
+                            <div class="form-control-plaintext" id="estoque_info">
+                                Selecione um produto para ver o estoque
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('vendas') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary" id="btnVender" disabled>
+                            <i class="fas fa-shopping-cart"></i> Realizar Venda
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Informações
+                </h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Campos obrigatórios:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Cliente</li>
+                    <li><i class="fas fa-check text-success"></i> Produto</li>
+                    <li><i class="fas fa-check text-success"></i> Quantidade</li>
+                </ul>
+                
+                <hr>
+                
+                <p><strong>Dicas:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-lightbulb text-warning"></i> Verifique o estoque antes da venda</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> O preço é atualizado automaticamente</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> O estoque é reduzido após a venda</li>
+                </ul>
+                
+                <hr>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Atenção:</strong> Certifique-se de que o cliente e produto estão cadastrados antes de realizar a venda.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function atualizarPreco() {
+    const produtoSelect = document.getElementById('produto_id');
+    const precoInput = document.getElementById('preco_unitario');
+    const estoqueInfo = document.getElementById('estoque_info');
+    const quantidadeInput = document.getElementById('quantidade');
+    const btnVender = document.getElementById('btnVender');
+    
+    if (produtoSelect.value) {
+        const option = produtoSelect.selectedOptions[0];
+        const preco = parseFloat(option.dataset.preco);
+        const estoque = parseInt(option.dataset.estoque);
+        
+        precoInput.value = preco.toFixed(2);
+        estoqueInfo.textContent = `${estoque} unidades disponíveis`;
+        
+        // Limitar quantidade máxima
+        quantidadeInput.max = estoque;
+        
+        if (estoque === 0) {
+            btnVender.disabled = true;
+            estoqueInfo.innerHTML = '<span class="text-danger">Produto sem estoque!</span>';
+        } else {
+            btnVender.disabled = false;
+        }
+        
+        calcularTotal();
+    } else {
+        precoInput.value = '';
+        estoqueInfo.textContent = 'Selecione um produto para ver o estoque';
+        btnVender.disabled = true;
+    }
+}
+
+function calcularTotal() {
+    const quantidade = parseInt(document.getElementById('quantidade').value) || 0;
+    const preco = parseFloat(document.getElementById('preco_unitario').value) || 0;
+    const total = quantidade * preco;
+    
+    document.getElementById('total').value = total.toFixed(2);
+    
+    // Verificar se quantidade não excede estoque
+    const produtoSelect = document.getElementById('produto_id');
+    if (produtoSelect.value) {
+        const option = produtoSelect.selectedOptions[0];
+        const estoque = parseInt(option.dataset.estoque);
+        
+        if (quantidade > estoque) {
+            document.getElementById('btnVender').disabled = true;
+            alert(`Quantidade solicitada (${quantidade}) excede o estoque disponível (${estoque})`);
+        } else {
+            document.getElementById('btnVender').disabled = false;
+        }
+    }
+}
+</script>
+{% endblock %}

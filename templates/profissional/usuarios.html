@@ -1,0 +1,308 @@
+{% extends "base.html" %}
+
+{% block title %}Usuários - Profissional{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-users"></i> Gerenciar Usuários
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('profissional_novo_usuario') }}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Novo Usuário
+        </a>
+    </div>
+</div>
+
+<!-- Estatísticas -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Total</h4>
+                        <h2>{{ usuarios|length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Ativos</h4>
+                        <h2>{{ usuarios|selectattr('ativo')|list|length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-check-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Inativos</h4>
+                        <h2>{{ usuarios|rejectattr('ativo')|list|length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-pause-circle fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-3">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Com Clientes</h4>
+                        <h2>{{ usuarios|selectattr('clientes')|list|length }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-friends fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="card-title mb-0">
+            <i class="fas fa-list"></i> Lista de Usuários
+        </h5>
+        <div class="btn-group" role="group">
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="filtrarUsuarios('todos')">
+                <i class="fas fa-list"></i> Todos
+            </button>
+            <button type="button" class="btn btn-outline-success btn-sm" onclick="filtrarUsuarios('ativos')">
+                <i class="fas fa-check"></i> Ativos
+            </button>
+            <button type="button" class="btn btn-outline-warning btn-sm" onclick="filtrarUsuarios('inativos')">
+                <i class="fas fa-pause"></i> Inativos
+            </button>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if usuarios %}
+        <div class="table-responsive">
+            <table class="table table-striped table-hover">
+                <thead class="table-dark">
+                    <tr>
+                        <th>ID</th>
+                        <th>Nome</th>
+                        <th>Email</th>
+                        <th>Telefone</th>
+                        <th>Status</th>
+                        <th>Clientes</th>
+                        <th>Data de Cadastro</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for usuario in usuarios %}
+                    <tr data-status="{% if usuario.ativo %}ativo{% else %}inativo{% endif %}">
+                        <td>
+                            <span class="badge bg-secondary">{{ usuario.id }}</span>
+                        </td>
+                        <td>
+                            <strong>{{ usuario.nome }}</strong>
+                            {% if usuario.endereco %}
+                            <br><small class="text-muted">
+                                <i class="fas fa-map-marker-alt"></i> {{ usuario.endereco[:50] }}{% if usuario.endereco|length > 50 %}...{% endif %}
+                            </small>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="mailto:{{ usuario.email }}" class="text-decoration-none">
+                                <i class="fas fa-envelope"></i> {{ usuario.email }}
+                            </a>
+                        </td>
+                        <td>
+                            {% if usuario.telefone %}
+                            <a href="tel:{{ usuario.telefone }}" class="text-decoration-none">
+                                <i class="fas fa-phone"></i> {{ usuario.telefone }}
+                            </a>
+                            {% else %}
+                            <span class="text-muted">Não informado</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge {% if usuario.ativo %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if usuario.ativo %}
+                                    <i class="fas fa-check"></i> Ativo
+                                {% else %}
+                                    <i class="fas fa-pause"></i> Inativo
+                                {% endif %}
+                            </span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">
+                                <i class="fas fa-user-friends"></i> {{ usuario.clientes|length }}
+                            </span>
+                        </td>
+                        <td>
+                            <i class="fas fa-calendar"></i> {{ usuario.data_cadastro.strftime('%d/%m/%Y') }}
+                            <br><small class="text-muted">{{ usuario.data_cadastro.strftime('%H:%M') }}</small>
+                        </td>
+                        <td>
+                            <div class="btn-group btn-group-sm" role="group">
+                                <a href="{{ url_for('profissional_editar_usuario', usuario_id=usuario.id) }}" 
+                                   class="btn btn-outline-primary" title="Editar usuário">
+                                    <i class="fas fa-edit"></i>
+                                </a>
+                                <a href="{{ url_for('profissional_analise_psicologica', usuario_id=usuario.id) }}" 
+                                   class="btn btn-outline-info" title="Análise Psicológica">
+                                    <i class="fas fa-brain"></i>
+                                </a>
+                                <a href="{{ url_for('profissional_acompanhamento', usuario_id=usuario.id) }}" 
+                                   class="btn btn-outline-success" title="Acompanhamento">
+                                    <i class="fas fa-clipboard-list"></i>
+                                </a>
+                                <button class="btn btn-outline-{% if usuario.ativo %}warning{% else %}success{% endif %}" 
+                                        onclick="toggleStatus({{ usuario.id }})" 
+                                        title="{% if usuario.ativo %}Desativar{% else %}Ativar{% endif %} usuário">
+                                    <i class="fas fa-{% if usuario.ativo %}pause{% else %}play{% endif %}"></i>
+                                </button>
+                                <button class="btn btn-outline-danger" 
+                                        onclick="excluirUsuario({{ usuario.id }})" 
+                                        title="Excluir usuário">
+                                    <i class="fas fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-users fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Nenhum usuário cadastrado</h5>
+            <p class="text-muted">Comece cadastrando seu primeiro usuário.</p>
+            <a href="{{ url_for('profissional_novo_usuario') }}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Cadastrar Primeiro Usuário
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function excluirUsuario(id) {
+    if (confirm('Tem certeza que deseja excluir este usuário?\n\nEsta ação não pode ser desfeita.')) {
+        // Criar formulário para exclusão
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/profissional/usuarios/${id}/excluir`;
+        
+        // Adicionar token CSRF se necessário
+        const csrfToken = document.querySelector('meta[name="csrf-token"]');
+        if (csrfToken) {
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrf_token';
+            csrfInput.value = csrfToken.getAttribute('content');
+            form.appendChild(csrfInput);
+        }
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+function toggleStatus(id) {
+    const action = confirm('Deseja alterar o status deste usuário?') ? 'confirm' : 'cancel';
+    if (action === 'confirm') {
+        // Criar formulário para toggle de status
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `/profissional/usuarios/${id}/toggle-status`;
+        
+        // Adicionar token CSRF se necessário
+        const csrfToken = document.querySelector('meta[name="csrf-token"]');
+        if (csrfToken) {
+            const csrfInput = document.createElement('input');
+            csrfInput.type = 'hidden';
+            csrfInput.name = 'csrf_token';
+            csrfInput.value = csrfToken.getAttribute('content');
+            form.appendChild(csrfInput);
+        }
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+
+// Função para filtrar usuários
+function filtrarUsuarios(filtro) {
+    const linhas = document.querySelectorAll('tbody tr');
+    
+    linhas.forEach(linha => {
+        const status = linha.getAttribute('data-status');
+        
+        switch(filtro) {
+            case 'todos':
+                linha.style.display = '';
+                break;
+            case 'ativos':
+                linha.style.display = status === 'ativo' ? '' : 'none';
+                break;
+            case 'inativos':
+                linha.style.display = status === 'inativo' ? '' : 'none';
+                break;
+        }
+    });
+    
+    // Atualizar botões de filtro
+    document.querySelectorAll('.btn-group button').forEach(btn => {
+        btn.classList.remove('active');
+    });
+    
+    event.target.classList.add('active');
+}
+
+// Adicionar confirmação antes de sair da página se houver alterações não salvas
+window.addEventListener('beforeunload', function(e) {
+    const forms = document.querySelectorAll('form');
+    let hasChanges = false;
+    
+    forms.forEach(form => {
+        if (form.querySelector('input[type="text"]:focus, textarea:focus, select:focus')) {
+            hasChanges = true;
+        }
+    });
+    
+    if (hasChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+
+// Inicializar filtro "Todos" como ativo
+document.addEventListener('DOMContentLoaded', function() {
+    const btnTodos = document.querySelector('button[onclick="filtrarUsuarios(\'todos\')"]');
+    if (btnTodos) {
+        btnTodos.classList.add('active');
+    }
+});
+</script>
+{% endblock %}

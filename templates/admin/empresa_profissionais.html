@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Profissionais - {{ empresa.nome }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2">
+            <i class="fas fa-user-tie"></i> Profissionais - {{ empresa.nome }}
+        </h1>
+        <p class="text-muted mb-0">Gerenciar profissionais da empresa</p>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('admin_detalhes_empresa', id=empresa.id) }}" class="btn btn-outline-secondary me-2">
+            <i class="fas fa-arrow-left"></i> Voltar aos Detalhes
+        </a>
+        <a href="{{ url_for('admin_empresa_novo_profissional', empresa_id=empresa.id) }}" class="btn btn-primary">
+            <i class="fas fa-user-plus"></i> Novo Profissional
+        </a>
+    </div>
+</div>
+
+<!-- Estatísticas -->
+<div class="row mb-4">
+    <div class="col-md-3">
+        <div class="card bg-primary text-white">
+            <div class="card-body text-center">
+                <h4>{{ profissionais|length }}</h4>
+                <p class="mb-0">Total de Profissionais</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-success text-white">
+            <div class="card-body text-center">
+                <h4>{{ profissionais_ativos }}</h4>
+                <p class="mb-0">Profissionais Ativos</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-info text-white">
+            <div class="card-body text-center">
+                <h4>{{ total_usuarios }}</h4>
+                <p class="mb-0">Total de Usuários</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-3">
+        <div class="card bg-warning text-white">
+            <div class="card-body text-center">
+                <h4>{{ cadastrados_hoje }}</h4>
+                <p class="mb-0">Cadastrados Hoje</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Profissionais -->
+<div class="card">
+    <div class="card-header">
+        <h5 class="card-title mb-0">Lista de Profissionais</h5>
+    </div>
+    <div class="card-body">
+        {% if profissionais %}
+        <div class="row">
+            {% for profissional in profissionais %}
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-header d-flex justify-content-between align-items-center">
+                        <h6 class="card-title mb-0">
+                            <i class="fas fa-user-tie text-primary"></i> {{ profissional.nome }}
+                        </h6>
+                        <span class="badge {% if profissional.ativo %}bg-success{% else %}bg-danger{% endif %}">
+                            {% if profissional.ativo %}Ativo{% else %}Inativo{% endif %}
+                        </span>
+                    </div>
+                    <div class="card-body">
+                        <div class="mb-2">
+                            <strong><i class="fas fa-envelope text-muted"></i> Email:</strong>
+                            <span class="text-muted">{{ profissional.email }}</span>
+                        </div>
+                        <div class="mb-2">
+                            <strong><i class="fas fa-phone text-muted"></i> Telefone:</strong>
+                            <span class="text-muted">{{ profissional.telefone or 'Não informado' }}</span>
+                        </div>
+                        {% if profissional.endereco %}
+                        <div class="mb-2">
+                            <strong><i class="fas fa-map-marker-alt text-muted"></i> Endereço:</strong>
+                            <span class="text-muted">{{ profissional.endereco[:50] }}{% if profissional.endereco|length > 50 %}...{% endif %}</span>
+                        </div>
+                        {% endif %}
+                        <div class="mb-2">
+                            <strong><i class="fas fa-users text-muted"></i> Usuários:</strong>
+                            <span class="badge bg-info">{{ profissional.usuarios|length }}</span>
+                        </div>
+                        <div class="mb-2">
+                            <strong><i class="fas fa-calendar text-muted"></i> Cadastrado em:</strong>
+                            <span class="text-muted">{{ profissional.data_cadastro.strftime('%d/%m/%Y') }}</span>
+                        </div>
+                    </div>
+                    <div class="card-footer">
+                        <div class="btn-group w-100" role="group">
+                            <a href="{{ url_for('admin_empresa_editar_profissional', empresa_id=empresa.id, profissional_id=profissional.id) }}" class="btn btn-outline-primary btn-sm">
+                                <i class="fas fa-edit"></i> Editar
+                            </a>
+                            <button class="btn btn-outline-info btn-sm" onclick="verDetalhesProfissional({{ profissional.id }})">
+                                <i class="fas fa-eye"></i> Detalhes
+                            </button>
+                            <button class="btn btn-outline-danger btn-sm" onclick="excluirProfissional({{ profissional.id }}, '{{ profissional.nome }}')">
+                                <i class="fas fa-trash"></i> Excluir
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="text-center py-5">
+            <i class="fas fa-user-tie fa-3x text-muted mb-3"></i>
+            <h5 class="text-muted">Nenhum profissional cadastrado</h5>
+            <p class="text-muted">Comece cadastrando o primeiro profissional desta empresa.</p>
+            <a href="{{ url_for('admin_empresa_novo_profissional', empresa_id=empresa.id) }}" class="btn btn-primary">
+                <i class="fas fa-user-plus"></i> Cadastrar Primeiro Profissional
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function verDetalhesProfissional(id) {
+    // Implementar visualização de detalhes
+    alert('Funcionalidade de detalhes será implementada em breve!');
+}
+
+function excluirProfissional(id, nome) {
+    if (confirm(`Tem certeza que deseja excluir o profissional "${nome}"?`)) {
+        // Criar formulário para exclusão
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = `{{ url_for('admin_empresa_excluir_profissional', empresa_id=empresa.id, profissional_id=0) }}`.replace('0', id);
+        
+        document.body.appendChild(form);
+        form.submit();
+    }
+}
+</script>
+{% endblock %}

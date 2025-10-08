@@ -1,0 +1,178 @@
+{% extends "base.html" %}
+
+{% block title %}Relatórios - Sistema ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-chart-bar"></i> Relatórios
+    </h1>
+</div>
+
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Total de Clientes</h4>
+                        <h2>{{ total_clientes }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <small>Clientes cadastrados no sistema</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Total de Produtos</h4>
+                        <h2>{{ total_produtos }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-box fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <small>Produtos cadastrados no sistema</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Total de Vendas</h4>
+                        <h2>{{ total_vendas }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-shopping-cart fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <small>Vendas realizadas no sistema</small>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Vendas do Mês</h4>
+                        <h2>{{ vendas_mes }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-calendar-alt fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <small>Vendas realizadas este mês</small>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-chart-pie"></i> Resumo Geral
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3 class="text-primary">{{ total_clientes }}</h3>
+                        <p class="text-muted">Clientes</p>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-success">{{ total_produtos }}</h3>
+                        <p class="text-muted">Produtos</p>
+                    </div>
+                </div>
+                <hr>
+                <div class="row text-center">
+                    <div class="col-6">
+                        <h3 class="text-warning">{{ total_vendas }}</h3>
+                        <p class="text-muted">Vendas Totais</p>
+                    </div>
+                    <div class="col-6">
+                        <h3 class="text-info">{{ vendas_mes }}</h3>
+                        <p class="text-muted">Vendas do Mês</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-tasks"></i> Ações Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('clientes') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-users"></i> Gerenciar Clientes
+                    </a>
+                    <a href="{{ url_for('produtos') }}" class="btn btn-outline-success">
+                        <i class="fas fa-box"></i> Gerenciar Produtos
+                    </a>
+                    <a href="{{ url_for('vendas') }}" class="btn btn-outline-warning">
+                        <i class="fas fa-shopping-cart"></i> Ver Vendas
+                    </a>
+                    <a href="{{ url_for('nova_venda') }}" class="btn btn-outline-info">
+                        <i class="fas fa-plus"></i> Nova Venda
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mt-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Informações do Sistema
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-database text-primary"></i> Banco de Dados</h6>
+                        <p class="text-muted">SQLite - Arquivo local</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-code text-success"></i> Tecnologia</h6>
+                        <p class="text-muted">Python Flask + Bootstrap</p>
+                    </div>
+                    <div class="col-md-4">
+                        <h6><i class="fas fa-calendar text-warning"></i> Última Atualização</h6>
+                        <p class="text-muted">{{ moment }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

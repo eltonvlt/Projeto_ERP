@@ -1,0 +1,343 @@
+{% extends "base.html" %}
+
+{% block title %}Início - Sistema ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-home"></i> Painel Principal
+    </h1>
+</div>
+
+<!-- Dashboard para Administrador - Redirecionamento para Painel Admin -->
+{% if user_type == 'admin' %}
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="alert alert-info">
+            <h5><i class="fas fa-info-circle"></i> Bem-vindo ao Sistema ERP!</h5>
+            <p class="mb-0">Como administrador, você tem acesso completo ao sistema. 
+            <a href="{{ url_for('admin_dashboard') }}" class="alert-link">Clique aqui para acessar o Painel Administrativo</a> 
+            onde você pode gerenciar empresas e visualizar estatísticas detalhadas.</p>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard para Administrador - Foco em Empresas -->
+<div class="row mb-4">
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Empresas</h4>
+                        <h2>{{ stats.total_empresas or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-building fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('admin_empresas') }}" class="text-white text-decoration-none">
+                    Ver empresas <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Profissionais</h4>
+                        <h2>{{ stats.total_profissionais or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-user-tie fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('admin_empresas') }}" class="text-white text-decoration-none">
+                    Ver detalhes <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Usuários</h4>
+                        <h2>{{ stats.total_usuarios or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('admin_empresas') }}" class="text-white text-decoration-none">
+                    Ver detalhes <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Vendas</h4>
+                        <h2>{{ stats.total_vendas or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-shopping-cart fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('relatorios') }}" class="text-white text-decoration-none">
+                    Ver relatórios <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Lista de Empresas Cadastradas -->
+<div class="row">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header d-flex justify-content-between align-items-center">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-building"></i> Empresas Cadastradas
+                </h5>
+                <a href="{{ url_for('admin_nova_empresa') }}" class="btn btn-primary btn-sm">
+                    <i class="fas fa-plus"></i> Nova Empresa
+                </a>
+            </div>
+            <div class="card-body">
+                {% if empresas %}
+                <div class="row">
+                    {% for empresa in empresas %}
+                    <div class="col-md-6 col-lg-4 mb-3">
+                        <div class="card border-left-primary">
+                            <div class="card-body">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="card-title text-primary mb-0">
+                                        <i class="fas fa-building"></i> {{ empresa.nome }}
+                                    </h6>
+                                    <span class="badge {% if empresa.ativa %}bg-success{% else %}bg-danger{% endif %}">
+                                        {% if empresa.ativa %}Ativa{% else %}Inativa{% endif %}
+                                    </span>
+                                </div>
+                                <p class="card-text">
+                                    <small class="text-muted">
+                                        <i class="fas fa-id-card"></i> {{ empresa.cnpj }}<br>
+                                        <i class="fas fa-envelope"></i> {{ empresa.email }}<br>
+                                        <i class="fas fa-users"></i> {{ empresa.profissionais|length }} profissionais<br>
+                                        <i class="fas fa-calendar"></i> Cadastrada em {{ empresa.data_cadastro.strftime('%d/%m/%Y') }}
+                                    </small>
+                                </p>
+                                <div class="btn-group w-100" role="group">
+                                    <a href="{{ url_for('admin_empresas') }}" class="btn btn-outline-primary btn-sm">
+                                        <i class="fas fa-eye"></i> Ver
+                                    </a>
+                                    <a href="{{ url_for('admin_nova_empresa') }}" class="btn btn-outline-success btn-sm">
+                                        <i class="fas fa-plus"></i> Nova
+                                    </a>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% else %}
+                <div class="text-center py-4">
+                    <i class="fas fa-building fa-3x text-muted mb-3"></i>
+                    <h5 class="text-muted">Nenhuma empresa cadastrada</h5>
+                    <p class="text-muted">Comece cadastrando sua primeira empresa.</p>
+                    <a href="{{ url_for('admin_nova_empresa') }}" class="btn btn-primary">
+                        <i class="fas fa-plus"></i> Cadastrar Primeira Empresa
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Dashboard para outros tipos de usuário -->
+{% else %}
+<div class="row">
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-primary">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Clientes</h4>
+                        <h2>{{ stats.total_clientes or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-users fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('clientes') }}" class="text-white text-decoration-none">
+                    Ver detalhes <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-success">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Produtos</h4>
+                        <h2>{{ stats.total_produtos or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-box fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('produtos') }}" class="text-white text-decoration-none">
+                    Ver detalhes <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-warning">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Vendas</h4>
+                        <h2>{{ stats.total_vendas or 0 }}</h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-shopping-cart fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('vendas') }}" class="text-white text-decoration-none">
+                    Ver detalhes <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-3 mb-4">
+        <div class="card text-white bg-info">
+            <div class="card-body">
+                <div class="d-flex justify-content-between">
+                    <div>
+                        <h4 class="card-title">Relatórios</h4>
+                        <h2><i class="fas fa-chart-bar"></i></h2>
+                    </div>
+                    <div class="align-self-center">
+                        <i class="fas fa-chart-line fa-2x"></i>
+                    </div>
+                </div>
+            </div>
+            <div class="card-footer">
+                <a href="{{ url_for('relatorios') }}" class="text-white text-decoration-none">
+                    Ver detalhes <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endif %}
+
+<div class="row mt-4">
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-plus-circle"></i> Ações Rápidas
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="d-grid gap-2">
+                    {% if user_type == 'admin' %}
+                    <a href="{{ url_for('admin_nova_empresa') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-building"></i> Cadastrar Empresa
+                    </a>
+                    <a href="{{ url_for('admin_empresas') }}" class="btn btn-outline-info">
+                        <i class="fas fa-list"></i> Ver Todas as Empresas
+                    </a>
+                    {% elif user_type == 'empresa' %}
+                    <a href="{{ url_for('empresa_novo_profissional') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-tie"></i> Cadastrar Profissional
+                    </a>
+                    <a href="{{ url_for('novo_produto') }}" class="btn btn-outline-success">
+                        <i class="fas fa-box"></i> Cadastrar Produto
+                    </a>
+                    {% elif user_type == 'profissional' %}
+                    <a href="{{ url_for('profissional_novo_usuario') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-plus"></i> Cadastrar Usuário
+                    </a>
+                    <a href="{{ url_for('novo_cliente') }}" class="btn btn-outline-info">
+                        <i class="fas fa-user-friends"></i> Cadastrar Cliente
+                    </a>
+                    <a href="{{ url_for('nova_venda') }}" class="btn btn-outline-warning">
+                        <i class="fas fa-shopping-cart"></i> Nova Venda
+                    </a>
+                    {% else %}
+                    <a href="{{ url_for('novo_cliente') }}" class="btn btn-outline-primary">
+                        <i class="fas fa-user-friends"></i> Cadastrar Cliente
+                    </a>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-6">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Sobre o Sistema
+                </h5>
+            </div>
+            <div class="card-body">
+                <p>Bem-vindo ao Sistema ERP! Este sistema permite gerenciar:</p>
+                <ul class="list-unstyled">
+                    {% if user_type == 'admin' %}
+                    <li><i class="fas fa-check text-success"></i> Cadastro de empresas</li>
+                    <li><i class="fas fa-check text-success"></i> Controle de profissionais</li>
+                    <li><i class="fas fa-check text-success"></i> Gestão de usuários</li>
+                    <li><i class="fas fa-check text-success"></i> Relatórios gerais</li>
+                    {% elif user_type == 'empresa' %}
+                    <li><i class="fas fa-check text-success"></i> Cadastro de profissionais</li>
+                    <li><i class="fas fa-check text-success"></i> Controle de produtos</li>
+                    <li><i class="fas fa-check text-success"></i> Gestão de vendas</li>
+                    <li><i class="fas fa-check text-success"></i> Relatórios empresariais</li>
+                    {% elif user_type == 'profissional' %}
+                    <li><i class="fas fa-check text-success"></i> Cadastro de usuários</li>
+                    <li><i class="fas fa-check text-success"></i> Controle de clientes</li>
+                    <li><i class="fas fa-check text-success"></i> Gestão de vendas</li>
+                    <li><i class="fas fa-check text-success"></i> Relatórios profissionais</li>
+                    {% else %}
+                    <li><i class="fas fa-check text-success"></i> Cadastro de clientes</li>
+                    <li><i class="fas fa-check text-success"></i> Visualização de vendas</li>
+                    <li><i class="fas fa-check text-success"></i> Acesso limitado</li>
+                    {% endif %}
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

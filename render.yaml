@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: erp-saas
+    env: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn --bind 0.0.0.0:$PORT --workers 2 --timeout 120 app:app
+    envVars:
+      - key: FLASK_ENV
+        value: production
+      - key: SECRET_KEY
+        value: sua-chave-super-secreta-aqui
+      - key: JWT_SECRET_KEY
+        value: jwt-chave-secreta-aqui
+    healthCheckPath: /health

@@ -1,0 +1,448 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Acompanhamento - {{ usuario.nome }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <h1 class="h2">
+        <i class="fas fa-clipboard-list"></i> Novo Acompanhamento
+    </h1>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('profissional_acompanhamento', usuario_id=usuario.id) }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<!-- Informações do Paciente -->
+<div class="row mb-4">
+    <div class="col-12">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user"></i> Paciente: {{ usuario.nome }}
+                </h5>
+            </div>
+            <div class="card-body">
+                <div class="row">
+                    <div class="col-md-6">
+                        <p><strong>Email:</strong> {{ usuario.email }}</p>
+                        <p><strong>Telefone:</strong> {{ usuario.telefone or 'Não informado' }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p><strong>Status:</strong> 
+                            <span class="badge {% if usuario.ativo %}bg-success{% else %}bg-danger{% endif %}">
+                                {% if usuario.ativo %}Ativo{% else %}Inativo{% endif %}
+                            </span>
+                        </p>
+                        <p><strong>Cadastrado em:</strong> {{ usuario.data_cadastro.strftime('%d/%m/%Y') }}</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Formulário de Acompanhamento -->
+<form method="POST" id="acompanhamentoForm">
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-id-card"></i> 📋 Informações Pessoais
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nome_completo" class="form-label">Nome Completo *</label>
+                            <input type="text" class="form-control" id="nome_completo" name="nome_completo" 
+                                   value="{{ usuario.nome }}" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="data_nascimento" class="form-label">Data de Nascimento</label>
+                            <input type="date" class="form-control" id="data_nascimento" name="data_nascimento">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="genero_identidade" class="form-label">Gênero / Identidade de Gênero</label>
+                            <select class="form-select" id="genero_identidade" name="genero_identidade">
+                                <option value="">Selecione...</option>
+                                <option value="Masculino">Masculino</option>
+                                <option value="Feminino">Feminino</option>
+                                <option value="Não-binário">Não-binário</option>
+                                <option value="Transgênero">Transgênero</option>
+                                <option value="Outro">Outro</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="estado_civil" class="form-label">Estado Civil</label>
+                            <select class="form-select" id="estado_civil" name="estado_civil">
+                                <option value="">Selecione...</option>
+                                <option value="Solteiro(a)">Solteiro(a)</option>
+                                <option value="Casado(a)">Casado(a)</option>
+                                <option value="Divorciado(a)">Divorciado(a)</option>
+                                <option value="Viúvo(a)">Viúvo(a)</option>
+                                <option value="União Estável">União Estável</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="contato_telefone" class="form-label">Telefone</label>
+                            <input type="tel" class="form-control" id="contato_telefone" name="contato_telefone" 
+                                   value="{{ usuario.telefone or '' }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="contato_email" class="form-label">E-mail</label>
+                            <input type="email" class="form-control" id="contato_email" name="contato_email" 
+                                   value="{{ usuario.email or '' }}">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="status" class="form-label">Status do Acompanhamento</label>
+                            <select class="form-select" id="status" name="status">
+                                <option value="Ativo">Ativo</option>
+                                <option value="Inativo">Inativo</option>
+                                <option value="Finalizado">Finalizado</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="endereco" class="form-label">Endereço</label>
+                            <textarea class="form-control" id="endereco" name="endereco" rows="3" 
+                                      placeholder="Endereço completo...">{{ usuario.endereco or '' }}</textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="responsavel_nome" class="form-label">Nome do Responsável (se menor ou incapaz)</label>
+                            <input type="text" class="form-control" id="responsavel_nome" name="responsavel_nome" 
+                                   placeholder="Nome do responsável...">
+                            <input type="text" class="form-control mt-2" id="responsavel_contato" name="responsavel_contato" 
+                                   placeholder="Contato do responsável...">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-stethoscope"></i> 🧠 Informações Clínicas / Psicológicas
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="queixa_principal" class="form-label">Queixa Principal (motivo da busca por atendimento)</label>
+                        <textarea class="form-control" id="queixa_principal" name="queixa_principal" rows="3" 
+                                  placeholder="Descreva a queixa principal do paciente..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="sintomas_atuais" class="form-label">Sintomas Atuais</label>
+                        <textarea class="form-control" id="sintomas_atuais" name="sintomas_atuais" rows="3" 
+                                  placeholder="Ex: ansiedade, tristeza, insônia, irritabilidade, etc."></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="diagnostico_cid" class="form-label">Diagnóstico CID-10</label>
+                            <input type="text" class="form-control" id="diagnostico_cid" name="diagnostico_cid" 
+                                   placeholder="Código CID-10...">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="diagnostico_dsm" class="form-label">Diagnóstico DSM-5</label>
+                            <input type="text" class="form-control" id="diagnostico_dsm" name="diagnostico_dsm" 
+                                   placeholder="Código DSM-5...">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="historico_psicoterapia" class="form-label">Histórico de Psicoterapia</label>
+                        <textarea class="form-control" id="historico_psicoterapia" name="historico_psicoterapia" rows="3" 
+                                  placeholder="Já fez psicoterapia antes? Descreva..."></textarea>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="medicacoes_psicotropicas" class="form-label">Medicações Psicotrópicas</label>
+                            <textarea class="form-control" id="medicacoes_psicotropicas" name="medicacoes_psicotropicas" rows="3" 
+                                      placeholder="Uso de medicações psicotrópicas..."></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="internacoes_psiquiatricas" class="form-label">Internações Psiquiátricas</label>
+                            <textarea class="form-control" id="internacoes_psiquiatricas" name="internacoes_psiquiatricas" rows="3" 
+                                      placeholder="Histórico de internações psiquiátricas..."></textarea>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="doencas_cronicas" class="form-label">Doenças Crônicas</label>
+                            <textarea class="form-control" id="doencas_cronicas" name="doencas_cronicas" rows="3" 
+                                      placeholder="Histórico de doenças crônicas..."></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="medicamentos_continuos" class="form-label">Medicamentos Contínuos</label>
+                            <textarea class="form-control" id="medicamentos_continuos" name="medicamentos_continuos" rows="3" 
+                                      placeholder="Uso contínuo de medicamentos..."></textarea>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-family"></i> 🧬 Histórico Pessoal e Familiar
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="historico_familiar_transtornos" class="form-label">Histórico Familiar de Transtornos Mentais</label>
+                        <textarea class="form-control" id="historico_familiar_transtornos" name="historico_familiar_transtornos" rows="3" 
+                                  placeholder="Descreva o histórico familiar..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="relacoes_familiares" class="form-label">Relações Familiares</label>
+                        <textarea class="form-control" id="relacoes_familiares" name="relacoes_familiares" rows="3" 
+                                  placeholder="Qualidade dos vínculos, conflitos..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="experiencias_traumaticas" class="form-label">Experiências Traumáticas</label>
+                        <textarea class="form-control" id="experiencias_traumaticas" name="experiencias_traumaticas" rows="3" 
+                                  placeholder="Abuso, negligência, perdas..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="uso_substancias" class="form-label">Uso de Substâncias</label>
+                        <textarea class="form-control" id="uso_substancias" name="uso_substancias" rows="3" 
+                                  placeholder="Álcool, drogas..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-graduation-cap"></i> 📚 Aspectos Psicossociais
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="escolaridade" class="form-label">Escolaridade / Nível de Instrução</label>
+                            <select class="form-select" id="escolaridade" name="escolaridade">
+                                <option value="">Selecione...</option>
+                                <option value="Ensino Fundamental Incompleto">Ensino Fundamental Incompleto</option>
+                                <option value="Ensino Fundamental Completo">Ensino Fundamental Completo</option>
+                                <option value="Ensino Médio Incompleto">Ensino Médio Incompleto</option>
+                                <option value="Ensino Médio Completo">Ensino Médio Completo</option>
+                                <option value="Ensino Superior Incompleto">Ensino Superior Incompleto</option>
+                                <option value="Ensino Superior Completo">Ensino Superior Completo</option>
+                                <option value="Pós-graduação">Pós-graduação</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="ocupacao_trabalho" class="form-label">Ocupação / Trabalho Atual</label>
+                            <input type="text" class="form-control" id="ocupacao_trabalho" name="ocupacao_trabalho" 
+                                   placeholder="Profissão atual...">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="rede_apoio" class="form-label">Rede de Apoio</label>
+                            <textarea class="form-control" id="rede_apoio" name="rede_apoio" rows="3" 
+                                      placeholder="Familiares, amigos, comunidade..."></textarea>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="situacao_financeira" class="form-label">Situação Financeira</label>
+                            <select class="form-select" id="situacao_financeira" name="situacao_financeira">
+                                <option value="">Selecione...</option>
+                                <option value="Excelente">Excelente</option>
+                                <option value="Boa">Boa</option>
+                                <option value="Regular">Regular</option>
+                                <option value="Ruim">Ruim</option>
+                                <option value="Crítica">Crítica</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="religiao_espiritualidade" class="form-label">Religião ou Espiritualidade</label>
+                        <textarea class="form-control" id="religiao_espiritualidade" name="religiao_espiritualidade" rows="3" 
+                                  placeholder="Se relevante para o tratamento..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-chart-line"></i> 📈 Acompanhamento Terapêutico
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="data_inicio_acompanhamento" class="form-label">Data de Início do Acompanhamento</label>
+                            <input type="date" class="form-control" id="data_inicio_acompanhamento" name="data_inicio_acompanhamento">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="frequencia_sessoes" class="form-label">Frequência das Sessões</label>
+                            <select class="form-select" id="frequencia_sessoes" name="frequencia_sessoes">
+                                <option value="">Selecione...</option>
+                                <option value="Semanal">Semanal</option>
+                                <option value="Quinzenal">Quinzenal</option>
+                                <option value="Mensal">Mensal</option>
+                                <option value="Conforme necessário">Conforme necessário</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="intervencoes_realizadas" class="form-label">Intervenções Realizadas</label>
+                        <textarea class="form-control" id="intervencoes_realizadas" name="intervencoes_realizadas" rows="3" 
+                                  placeholder="Descreva as intervenções realizadas..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="tecnicas_utilizadas" class="form-label">Técnicas Utilizadas</label>
+                        <textarea class="form-control" id="tecnicas_utilizadas" name="tecnicas_utilizadas" rows="3" 
+                                  placeholder="Ex: TCC, psicanálise, humanista, etc."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="evolucao_paciente" class="form-label">Evolução do Paciente</label>
+                        <textarea class="form-control" id="evolucao_paciente" name="evolucao_paciente" rows="3" 
+                                  placeholder="Anotações por sessão, progresso ou recaídas..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="metas_terapeuticas" class="form-label">Metas Terapêuticas Estabelecidas</label>
+                        <textarea class="form-control" id="metas_terapeuticas" name="metas_terapeuticas" rows="3" 
+                                  placeholder="Objetivos do tratamento..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="encaminhamentos" class="form-label">Encaminhamentos</label>
+                        <textarea class="form-control" id="encaminhamentos" name="encaminhamentos" rows="3" 
+                                  placeholder="Psiquiatra, neurologista, grupos de apoio, etc."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="card-title mb-0">
+                        <i class="fas fa-folder"></i> 🗂️ Documentação / Registros
+                    </h5>
+                </div>
+                <div class="card-body">
+                    <div class="mb-3">
+                        <label for="ficha_anamnese" class="form-label">Ficha de Anamnese Completa</label>
+                        <textarea class="form-control" id="ficha_anamnese" name="ficha_anamnese" rows="3" 
+                                  placeholder="Anamnese detalhada..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="termo_consentimento" name="termo_consentimento">
+                            <label class="form-check-label" for="termo_consentimento">
+                                Termo de Consentimento Informado
+                            </label>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label for="ficha_evolucao_sessoes" class="form-label">Ficha de Evolução de Sessões</label>
+                        <textarea class="form-control" id="ficha_evolucao_sessoes" name="ficha_evolucao_sessoes" rows="3" 
+                                  placeholder="Evolução das sessões..."></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="escalas_psicologicas" class="form-label">Escalas Psicológicas</label>
+                        <textarea class="form-control" id="escalas_psicologicas" name="escalas_psicologicas" rows="3" 
+                                  placeholder="Ex: BDI, STAI, etc., se aplicável"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label for="plano_terapeutico" class="form-label">Plano Terapêutico</label>
+                        <textarea class="form-control" id="plano_terapeutico" name="plano_terapeutico" rows="3" 
+                                  placeholder="Plano de tratamento..."></textarea>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Botões de Ação -->
+    <div class="row mt-4">
+        <div class="col-12">
+            <div class="card">
+                <div class="card-body">
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('profissional_acompanhamento', usuario_id=usuario.id) }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Acompanhamento
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</form>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Validação do formulário
+document.getElementById('acompanhamentoForm').addEventListener('submit', function(e) {
+    const nomeCompleto = document.getElementById('nome_completo').value.trim();
+    
+    if (!nomeCompleto) {
+        e.preventDefault();
+        alert('Por favor, preencha o nome completo do paciente.');
+        document.getElementById('nome_completo').focus();
+        return;
+    }
+    
+    // Validação básica de data de nascimento
+    const dataNascimento = document.getElementById('data_nascimento').value;
+    if (dataNascimento) {
+        const dataNasc = new Date(dataNascimento);
+        const hoje = new Date();
+        const idade = hoje.getFullYear() - dataNasc.getFullYear();
+        
+        if (idade < 0 || idade > 120) {
+            e.preventDefault();
+            alert('Por favor, insira uma data de nascimento válida.');
+            document.getElementById('data_nascimento').focus();
+            return;
+        }
+    }
+});
+
+// Adicionar confirmação antes de sair da página se houver alterações não salvas
+window.addEventListener('beforeunload', function(e) {
+    const forms = document.querySelectorAll('form');
+    let hasChanges = false;
+    
+    forms.forEach(form => {
+        if (form.querySelector('input[type="text"]:focus, textarea:focus, select:focus')) {
+            hasChanges = true;
+        }
+    });
+    
+    if (hasChanges) {
+        e.preventDefault();
+        e.returnValue = '';
+    }
+});
+</script>
+{% endblock %}

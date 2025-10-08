@@ -1,0 +1,177 @@
+{% extends "base.html" %}
+
+{% block title %}Editar Profissional - {{ empresa.nome }}{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2">
+            <i class="fas fa-edit"></i> Editar Profissional
+        </h1>
+        <p class="text-muted mb-0">Atualizar informações do profissional</p>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('admin_empresa_profissionais', empresa_id=empresa.id) }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user-tie"></i> Dados do Profissional
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="profissionalForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nome" class="form-label">Nome Completo *</label>
+                            <input type="text" class="form-control" id="nome" name="nome" value="{{ profissional.nome }}" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" value="{{ profissional.email }}" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="telefone" class="form-label">Telefone</label>
+                            <input type="tel" class="form-control" id="telefone" name="telefone" value="{{ profissional.telefone or '' }}" placeholder="(11) 99999-9999">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="senha" class="form-label">Nova Senha</label>
+                            <input type="password" class="form-control" id="senha" name="senha" minlength="6" placeholder="Deixe em branco para manter a senha atual">
+                            <small class="form-text text-muted">Deixe em branco para manter a senha atual</small>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="endereco" class="form-label">Endereço</label>
+                        <textarea class="form-control" id="endereco" name="endereco" rows="3" placeholder="Rua, número, bairro, cidade, estado">{{ profissional.endereco or '' }}</textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" id="ativo" name="ativo" {% if profissional.ativo %}checked{% endif %}>
+                            <label class="form-check-label" for="ativo">
+                                Profissional ativo
+                            </label>
+                        </div>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('admin_empresa_profissionais', empresa_id=empresa.id) }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Salvar Alterações
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Informações
+                </h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Empresa:</strong></p>
+                <div class="mb-3">
+                    <div class="card bg-light">
+                        <div class="card-body">
+                            <h6 class="card-title">{{ empresa.nome }}</h6>
+                            <p class="card-text small text-muted mb-1">
+                                <strong>CNPJ:</strong> {{ empresa.cnpj }}<br>
+                                <strong>Email:</strong> {{ empresa.email }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+                
+                <p><strong>Estatísticas do Profissional:</strong></p>
+                <div class="mb-3">
+                    <div class="row text-center">
+                        <div class="col-6">
+                            <div class="card bg-primary text-white">
+                                <div class="card-body">
+                                    <h6>{{ profissional.usuarios|length }}</h6>
+                                    <small>Usuários</small>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-6">
+                            <div class="card bg-info text-white">
+                                <div class="card-body">
+                                    <h6>{{ profissional.data_cadastro.strftime('%d/%m') }}</h6>
+                                    <small>Cadastrado</small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <p><strong>Campos obrigatórios:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Nome completo</li>
+                    <li><i class="fas fa-check text-success"></i> Email</li>
+                </ul>
+                
+                <hr>
+                
+                <p><strong>Dicas:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-lightbulb text-warning"></i> Email será usado para login do profissional</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Senha deve ter pelo menos 6 caracteres</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Profissional ativo pode fazer login</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Endereço completo facilita localização</li>
+                </ul>
+                
+                <hr>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Atenção:</strong> Alterações na senha afetarão o login do profissional.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Máscara para telefone
+document.getElementById('telefone').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length <= 11) {
+        value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+        if (value.length < 14) {
+            value = value.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+        }
+    }
+    e.target.value = value;
+});
+
+// Validação de senha
+document.getElementById('profissionalForm').addEventListener('submit', function(e) {
+    const senha = document.getElementById('senha').value;
+    
+    // Só validar se uma senha foi fornecida
+    if (senha && senha.length < 6) {
+        e.preventDefault();
+        alert('A senha deve ter pelo menos 6 caracteres!');
+        return;
+    }
+});
+</script>
+{% endblock %}

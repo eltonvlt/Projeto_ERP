@@ -1,0 +1,156 @@
+{% extends "base.html" %}
+
+{% block title %}Novo Usuário/Paciente - Sistema ERP{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+    <div>
+        <h1 class="h2">
+            <i class="fas fa-user-plus"></i> Novo Usuário/Paciente
+        </h1>
+        <p class="text-muted mb-0">Cadastrar novo usuário ou paciente</p>
+    </div>
+    <div class="btn-toolbar mb-2 mb-md-0">
+        <a href="{{ url_for('empresa_usuarios') }}" class="btn btn-outline-secondary">
+            <i class="fas fa-arrow-left"></i> Voltar
+        </a>
+    </div>
+</div>
+
+<div class="row">
+    <div class="col-md-8">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-user"></i> Dados do Usuário/Paciente
+                </h5>
+            </div>
+            <div class="card-body">
+                <form method="POST" id="usuarioForm">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="nome" class="form-label">Nome Completo *</label>
+                            <input type="text" class="form-control" id="nome" name="nome" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="email" class="form-label">Email *</label>
+                            <input type="email" class="form-control" id="email" name="email" required>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="telefone" class="form-label">Telefone</label>
+                            <input type="tel" class="form-control" id="telefone" name="telefone" placeholder="(11) 99999-9999">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="profissional_id" class="form-label">Profissional Responsável *</label>
+                            <select class="form-control" id="profissional_id" name="profissional_id" required>
+                                <option value="">Selecione um profissional</option>
+                                {% for profissional in profissionais %}
+                                <option value="{{ profissional.id }}">{{ profissional.nome }}</option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="senha" class="form-label">Senha de Acesso *</label>
+                            <input type="password" class="form-control" id="senha" name="senha" required minlength="6" placeholder="Mínimo 6 caracteres">
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="confirmar_senha" class="form-label">Confirmar Senha *</label>
+                            <input type="password" class="form-control" id="confirmar_senha" name="confirmar_senha" required minlength="6" placeholder="Digite a senha novamente">
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="endereco" class="form-label">Endereço</label>
+                        <textarea class="form-control" id="endereco" name="endereco" rows="3" placeholder="Rua, número, bairro, cidade, estado"></textarea>
+                    </div>
+                    
+                    <div class="d-grid gap-2 d-md-flex justify-content-md-end">
+                        <a href="{{ url_for('empresa_usuarios') }}" class="btn btn-outline-secondary me-md-2">
+                            <i class="fas fa-times"></i> Cancelar
+                        </a>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-save"></i> Cadastrar Usuário
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <div class="col-md-4">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="card-title mb-0">
+                    <i class="fas fa-info-circle"></i> Informações
+                </h5>
+            </div>
+            <div class="card-body">
+                <p><strong>Campos obrigatórios:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-check text-success"></i> Nome completo</li>
+                    <li><i class="fas fa-check text-success"></i> Email</li>
+                    <li><i class="fas fa-check text-success"></i> Profissional responsável</li>
+                    <li><i class="fas fa-check text-success"></i> Senha de acesso</li>
+                </ul>
+                
+                <hr>
+                
+                <p><strong>Dicas:</strong></p>
+                <ul class="list-unstyled">
+                    <li><i class="fas fa-lightbulb text-warning"></i> Email será usado para login do usuário</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Senha deve ter pelo menos 6 caracteres</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Profissional será responsável pelo usuário</li>
+                    <li><i class="fas fa-lightbulb text-warning"></i> Endereço completo facilita localização</li>
+                </ul>
+                
+                <hr>
+                
+                <div class="alert alert-info">
+                    <i class="fas fa-exclamation-triangle"></i>
+                    <strong>Atenção:</strong> O usuário poderá fazer login usando o email e senha fornecidos.
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+// Máscara para telefone
+document.getElementById('telefone').addEventListener('input', function(e) {
+    let value = e.target.value.replace(/\D/g, '');
+    if (value.length <= 11) {
+        value = value.replace(/(\d{2})(\d{5})(\d{4})/, '($1) $2-$3');
+        if (value.length < 14) {
+            value = value.replace(/(\d{2})(\d{4})(\d{4})/, '($1) $2-$3');
+        }
+    }
+    e.target.value = value;
+});
+
+// Validação de senha
+document.getElementById('usuarioForm').addEventListener('submit', function(e) {
+    const senha = document.getElementById('senha').value;
+    const confirmarSenha = document.getElementById('confirmar_senha').value;
+    
+    if (senha !== confirmarSenha) {
+        e.preventDefault();
+        alert('As senhas não coincidem!');
+        return;
+    }
+    
+    if (senha.length < 6) {
+        e.preventDefault();
+        alert('A senha deve ter pelo menos 6 caracteres!');
+        return;
+    }
+});
+</script>
+{% endblock %}
